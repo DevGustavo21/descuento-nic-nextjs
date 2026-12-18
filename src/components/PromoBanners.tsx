@@ -26,26 +26,6 @@ const FALLBACK_BANNERS: BannerSlide[] = [
       "https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=1600&q=80",
     tone: "from-rose-700/85 to-rose-900/70",
   },
-  {
-    kicker: "Oferta destacada",
-    title: "GymFit Pro: membresía con el primer mes incluido",
-    text: "Válido en sucursales de Managua. Cupos limitados esta semana.",
-    cta: "Ver cupones de gimnasios",
-    href: "/categoria/gimnasios",
-    image:
-      "https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=1600&q=80",
-    tone: "from-indigo-800/85 to-slate-900/70",
-  },
-  {
-    kicker: "Sabores de la semana",
-    title: "Restaurantes con hasta 50% en combos y delivery",
-    text: "Managua, León, Granada y más. Pedí con código en caja o WhatsApp.",
-    cta: "Ver restaurantes",
-    href: "/categoria/restaurantes",
-    image:
-      "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1600&q=80",
-    tone: "from-amber-700/80 to-stone-900/70",
-  },
 ];
 
 function normalizeBanner(raw: Record<string, unknown>): BannerSlide | null {

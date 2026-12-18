@@ -1,4 +1,4 @@
-import { FALLBACK_COUPONS, FALLBACK_FILTERS } from "@/lib/fallback";
+import { FALLBACK_FILTERS } from "@/lib/fallback";
 import { API_URL, type Coupon, type FiltersPayload } from "@/lib/types";
 
 export async function loadCatalog(category?: string) {
@@ -19,19 +19,12 @@ export async function loadCatalog(category?: string) {
     const filters = (await filtersRes.json()) as FiltersPayload;
     const coupons = (couponsJson.data ?? couponsJson) as Coupon[];
 
-    // If the API is up but has no live coupons, keep the UI usable with local demos.
-    if (!Array.isArray(coupons) || coupons.length === 0) {
-      const fallback = category
-        ? FALLBACK_COUPONS.filter((c) => c.category_slug === category)
-        : FALLBACK_COUPONS;
-      return { coupons: fallback, filters };
-    }
-
-    return { coupons, filters };
+    return {
+      coupons: Array.isArray(coupons) ? coupons : [],
+      filters,
+    };
   } catch {
-    const coupons = category
-      ? FALLBACK_COUPONS.filter((c) => c.category_slug === category)
-      : FALLBACK_COUPONS;
-    return { coupons, filters: FALLBACK_FILTERS };
+    // No demo coupons — empty catalog until the API responds with real data.
+    return { coupons: [] as Coupon[], filters: FALLBACK_FILTERS };
   }
 }
