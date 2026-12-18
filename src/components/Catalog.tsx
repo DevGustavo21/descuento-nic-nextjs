@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { ChevronLeft, ChevronRight, LayoutGrid, List, SlidersHorizontal } from "lucide-react";
 import { CouponCard } from "@/components/CouponCard";
 import { CouponModal } from "@/components/CouponModal";
@@ -245,6 +246,15 @@ export function Catalog({
         </aside>
 
         <main className="min-w-0 flex-1">
+          {lockedCategory ? (
+            <Link
+              href="/"
+              className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-navy hover:text-accent"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              Todas las categorías
+            </Link>
+          ) : null}
           {heading ? (
             <h1 className="mb-4 font-display text-2xl font-extrabold text-ink">{heading}</h1>
           ) : null}

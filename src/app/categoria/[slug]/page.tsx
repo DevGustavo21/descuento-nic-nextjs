@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Catalog } from "@/components/Catalog";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -22,11 +21,6 @@ export default async function CategoryPage({
       <p className="bg-navy px-4 py-2 text-center text-xs font-medium text-white">
         Cupones vigentes de negocios verificados en Nicaragua
       </p>
-      <div className="mx-auto w-full max-w-7xl px-4 pt-6">
-        <Link href="/" className="text-sm font-medium text-navy hover:text-accent">
-          ← Todas las categorías
-        </Link>
-      </div>
       <Catalog
         initialCoupons={coupons}
         filters={filters}
