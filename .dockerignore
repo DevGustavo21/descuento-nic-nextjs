@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.gitignore
+*.md
+.env*
+!.env.example
+.DS_Store
+.vercel
+coverage
+eslint.config.mjs
+AGENTS.md
+CLAUDE.md
+deploy
