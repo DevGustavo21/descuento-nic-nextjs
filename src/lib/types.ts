@@ -32,8 +32,20 @@ export type FiltersPayload = {
   payment_methods: Record<string, string>;
 };
 
-export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
+/** Map the retired Render host to the live Reverhost backend. */
+function resolvePublicUrl(value: string | undefined, fallback: string) {
+  return (value ?? fallback).replace(
+    "descuento-nic-backend.onrender.com",
+    "descuento-nic-backend-de7fbc54.reverhost.com",
+  );
+}
 
-export const NEGOCIO_URL =
-  process.env.NEXT_PUBLIC_NEGOCIO_URL ?? "http://localhost:8000/negocio";
+export const API_URL = resolvePublicUrl(
+  process.env.NEXT_PUBLIC_API_URL,
+  "http://localhost:8000/api",
+);
+
+export const NEGOCIO_URL = resolvePublicUrl(
+  process.env.NEXT_PUBLIC_NEGOCIO_URL,
+  "http://localhost:8000/negocio",
+);
