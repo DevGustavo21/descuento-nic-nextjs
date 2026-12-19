@@ -6,9 +6,11 @@ export async function loadCatalog(category?: string) {
   if (category) params.set("category", category);
 
   try {
+    // Without a timeout an unreachable API hangs the build past Vercel's 60s page limit.
+    const signal = AbortSignal.timeout(15_000);
     const [couponsRes, filtersRes] = await Promise.all([
-      fetch(`${API_URL}/coupons?${params}`, { next: { revalidate: 30 } }),
-      fetch(`${API_URL}/filters`, { next: { revalidate: 120 } }),
+      fetch(`${API_URL}/coupons?${params}`, { next: { revalidate: 30 }, signal }),
+      fetch(`${API_URL}/filters`, { next: { revalidate: 120 }, signal }),
     ]);
 
     if (!couponsRes.ok || !filtersRes.ok) {
