@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { ChevronDown, Heart, Menu, Search, X } from "lucide-react";
 import { categoryIcon } from "@/lib/icons";
 import { useFavorites } from "@/lib/favorites";
+import { usePresence } from "@/lib/usePresence";
 import { NEGOCIO_URL, type CategoryItem } from "@/lib/types";
 
 type Props = {
@@ -16,6 +17,7 @@ type Props = {
   navOpen: boolean;
   onNavOpen: () => void;
   onNavClose: () => void;
+  onSearchSubmit?: () => void;
 };
 
 export function SiteHeader({
@@ -25,9 +27,11 @@ export function SiteHeader({
   navOpen,
   onNavOpen,
   onNavClose,
+  onSearchSubmit,
 }: Props) {
   const [openCats, setOpenCats] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const nav = usePresence(navOpen, 300);
   const catsRef = useRef<HTMLDivElement>(null);
   const { favoriteIds } = useFavorites();
   const pathname = usePathname();
@@ -116,15 +120,36 @@ export function SiteHeader({
           ) : null}
         </div>
 
-        <label className="relative min-w-0 flex-1 lg:mx-auto lg:max-w-md">
+        <form
+          role="search"
+          className="relative min-w-0 flex-1 lg:mx-auto lg:max-w-md"
+          onSubmit={(e) => {
+            e.preventDefault();
+            (e.currentTarget.querySelector("input") as HTMLInputElement | null)?.blur();
+            onSearchSubmit?.();
+          }}
+        >
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
+            type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Buscar cupones o negocios"
-            className="h-10 w-full rounded-xl border border-line bg-canvas pl-9 pr-3 text-sm outline-none transition focus:border-accent focus:bg-white"
+            aria-label="Buscar cupones o negocios"
+            enterKeyHint="search"
+            className="h-10 w-full rounded-xl border border-line bg-canvas pl-9 pr-9 text-sm outline-none transition focus:border-accent focus:bg-white [&::-webkit-search-cancel-button]:hidden"
           />
-        </label>
+          {query ? (
+            <button
+              type="button"
+              onClick={() => onQueryChange("")}
+              className="absolute right-1.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-ink"
+              aria-label="Limpiar búsqueda"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          ) : null}
+        </form>
 
         <nav className="ml-1 hidden items-center gap-2 text-sm lg:flex">
           <Link
@@ -186,16 +211,26 @@ export function SiteHeader({
         </button>
       </div>
 
-      {mounted && navOpen
+      {mounted && nav.mounted
         ? createPortal(
             <div className="lg:hidden">
               <button
                 type="button"
-                className="fixed inset-0 z-[80] bg-slate-900/45"
+                tabIndex={nav.visible ? 0 : -1}
+                className={`fixed inset-0 z-[80] bg-slate-900/45 backdrop-blur-[2px] transition-opacity duration-300 ease-out starting:opacity-0 motion-reduce:transition-none ${
+                  nav.visible ? "opacity-100" : "pointer-events-none opacity-0"
+                }`}
                 aria-label="Cerrar menú"
                 onClick={() => onNavClose()}
               />
-              <aside className="fixed inset-y-0 right-0 z-[90] flex h-dvh w-[min(20rem,88vw)] flex-col bg-white shadow-2xl">
+              <aside
+                role="dialog"
+                aria-modal="true"
+                aria-label="Menú"
+                className={`fixed inset-y-0 right-0 z-[90] flex h-dvh w-[min(20rem,88vw)] flex-col bg-white shadow-2xl transition-[translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] starting:translate-x-full motion-reduce:transition-none ${
+                  nav.visible ? "translate-x-0" : "translate-x-full"
+                }`}
+              >
                 <div className="flex items-center justify-between border-b border-line px-4 py-3">
                   <p className="font-display font-bold">Menú</p>
                   <button

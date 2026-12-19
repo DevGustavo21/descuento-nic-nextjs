@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, LayoutGrid, List, SlidersHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, LayoutGrid, List, SlidersHorizontal, X } from "lucide-react";
 import { CouponCard } from "@/components/CouponCard";
 import { CouponModal } from "@/components/CouponModal";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -10,6 +10,7 @@ import { CategoryMultiSelect } from "@/components/CategoryMultiSelect";
 import { FilterSheet } from "@/components/FilterSheet";
 import { CouponSkeleton } from "@/components/CouponSkeleton";
 import type { Coupon, FiltersPayload } from "@/lib/types";
+import { matchesSearch } from "@/lib/search";
 
 const PAGE_SIZES = [12, 24, 48, 60, 100];
 
@@ -42,7 +43,7 @@ export function Catalog({
   const [pageSize, setPageSize] = useState(12);
   const [page, setPage] = useState(1);
   const [loadingPage, setLoadingPage] = useState(false);
-  const skipPageFx = useRef(true);
+  const skipPageFx = useRef<string | null>(null);
   const couponsTopRef = useRef<HTMLDivElement>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
@@ -55,12 +56,7 @@ export function Catalog({
       if (lockedCategory && c.category_slug !== lockedCategory) return false;
       if (selectedCategories.length && !selectedCategories.includes(c.category_slug)) return false;
       if (departments.length && !departments.includes(c.department)) return false;
-      if (
-        query &&
-        !`${c.title} ${c.store} ${c.category}`.toLowerCase().includes(query.toLowerCase())
-      ) {
-        return false;
-      }
+      if (!matchesSearch(c, query)) return false;
       if (minDiscount) {
         const matchesPercent =
           c.discount_type === "percent" && c.discount_value >= minDiscount;
@@ -105,10 +101,15 @@ export function Catalog({
   }, [query, departments, selectedCategories, minDiscount, channels, payments, vigencia, sort, pageSize, lockedCategory]);
 
   useEffect(() => {
-    if (skipPageFx.current) {
-      skipPageFx.current = false;
+    // Compare against the first render instead of a one-shot flag: React Strict Mode
+    // runs effects twice in dev, which made the page jump to the results on load.
+    const key = `${currentPage}|${pageSize}|${sort}`;
+    if (skipPageFx.current === null) {
+      skipPageFx.current = key;
       return;
     }
+    if (skipPageFx.current === key) return;
+    skipPageFx.current = key;
 
     setLoadingPage(true);
     couponsTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -121,6 +122,23 @@ export function Catalog({
     const id = window.setTimeout(() => setToast(null), 1800);
     return () => window.clearTimeout(id);
   }, [toast]);
+
+  function scrollToResults() {
+    couponsTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // While typing, bring the results into view if they are off-screen,
+  // otherwise filtering happens below the banner and looks like nothing changed.
+  useEffect(() => {
+    if (!query.trim()) return;
+    const id = window.setTimeout(() => {
+      const top = couponsTopRef.current?.getBoundingClientRect().top;
+      if (top !== undefined && (top < 0 || top > window.innerHeight * 0.6)) {
+        scrollToResults();
+      }
+    }, 450);
+    return () => window.clearTimeout(id);
+  }, [query]);
 
   function toggle(list: string[], value: string, setter: (next: string[]) => void) {
     setter(list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
@@ -157,6 +175,7 @@ export function Catalog({
           setNavOpen(true);
         }}
         onNavClose={() => setNavOpen(false)}
+        onSearchSubmit={scrollToResults}
       />
       {children}
 
@@ -321,10 +340,40 @@ export function Catalog({
             </div>
           </div>
 
+          {query.trim() ? (
+            <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-muted">Resultados para</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft py-1 pl-3 pr-1 font-semibold text-accent">
+                «{query.trim()}»
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className="grid h-5 w-5 place-items-center rounded-full hover:bg-white/70"
+                  aria-label="Quitar búsqueda"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </span>
+            </div>
+          ) : null}
+
           {coupons.length === 0 ? (
             <div className="rounded-2xl border border-line bg-white px-6 py-16 text-center">
               <p className="font-display font-bold">Sin resultados</p>
-              <p className="mt-1 text-sm text-muted">Probá otra categoría, ciudad o filtro.</p>
+              <p className="mt-1 text-sm text-muted">
+                {query.trim()
+                  ? `No encontramos cupones para «${query.trim()}».`
+                  : "Probá otra categoría, ciudad o filtro."}
+              </p>
+              {query.trim() ? (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className="mt-4 inline-flex h-10 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink hover:border-accent hover:text-accent"
+                >
+                  Limpiar búsqueda
+                </button>
+              ) : null}
             </div>
           ) : (
             <div

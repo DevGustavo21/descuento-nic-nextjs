@@ -32,24 +32,8 @@ export type FiltersPayload = {
   payment_methods: Record<string, string>;
 };
 
-/** Rewrite retired backend hosts to the current custom domain. */
-function resolvePublicUrl(value: string | undefined, fallback: string) {
-  const raw = value ?? fallback;
-  return raw
-    .replaceAll("descuento-nic-backend.onrender.com", "app.descuentonic.com")
-    .replaceAll(
-      "descuento-nic-backend-de7fbc54.reverhost.com",
-      "app.descuentonic.com",
-    )
-    .replaceAll("descuento-nic-backend.reverhost.com", "app.descuentonic.com");
-}
+export const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
 
-export const API_URL = resolvePublicUrl(
-  process.env.NEXT_PUBLIC_API_URL,
-  "http://localhost:8000/api",
-);
-
-export const NEGOCIO_URL = resolvePublicUrl(
-  process.env.NEXT_PUBLIC_NEGOCIO_URL,
-  "http://localhost:8000/negocio",
-);
+export const NEGOCIO_URL =
+  process.env.NEXT_PUBLIC_NEGOCIO_URL ?? "http://localhost:8000/negocio";

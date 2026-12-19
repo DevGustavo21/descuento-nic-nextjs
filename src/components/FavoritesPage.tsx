@@ -8,6 +8,7 @@ import { CouponModal } from "@/components/CouponModal";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useFavorites } from "@/lib/favorites";
 import type { Coupon, FiltersPayload } from "@/lib/types";
+import { matchesSearch } from "@/lib/search";
 
 type Props = {
   coupons: Coupon[];
@@ -30,10 +31,7 @@ export function FavoritesPage({ coupons, filters }: Props) {
     );
 
     if (query.trim()) {
-      const q = query.toLowerCase();
-      items = items.filter((coupon) =>
-        `${coupon.title} ${coupon.store} ${coupon.category}`.toLowerCase().includes(q),
-      );
+      items = items.filter((coupon) => matchesSearch(coupon, query));
     }
 
     return items;
